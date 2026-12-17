@@ -1,4 +1,3 @@
-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
 
 import {
@@ -831,4 +830,4 @@ async function removeProperty(id) {
   } catch (e) {
     say(e.message);
   }
-}
+  }
