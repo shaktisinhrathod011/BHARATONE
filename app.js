@@ -149,8 +149,6 @@ onAuthStateChanged(auth, async user => {
   } catch (error) {
     message.textContent = error.message;
     showSection("profile");
-  }
-});
   };
 });
 const businessSection = $("businessSection");
