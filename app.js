@@ -14,6 +14,7 @@ import {
   getFirestore,
   doc,
   setDoc,
+  getDoc,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
@@ -31,15 +32,24 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-const message = document.getElementById("message");
+const $ = id => document.getElementById(id);
+const message = $("message");
 
-document.getElementById("signupBtn").addEventListener("click", async () => {
-  const name = document.getElementById("name").value.trim();
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+function showSection(section) {
+  $("authSection").hidden = section !== "auth";
+  $("profileSection").hidden = section !== "profile";
+  $("dashboardSection").hidden = section !== "dashboard";
+}
 
+$("signupBtn").onclick = async () => {
   try {
-    if (!name) throw new Error("Please enter your name");
+    const name = $("name").value.trim();
+    const email = $("email").value.trim();
+    const password = $("password").value;
+
+    if (!name || !email || password.length < 6) {
+      throw new Error("Enter name, valid email and password (6+ characters).");
+    }
 
     const result = await createUserWithEmailAndPassword(
       auth, email, password
@@ -48,8 +58,8 @@ document.getElementById("signupBtn").addEventListener("click", async () => {
     await updateProfile(result.user, { displayName: name });
 
     await setDoc(doc(db, "users", result.user.uid), {
-      name: name,
-      email: email,
+      name,
+      email,
       createdAt: serverTimestamp()
     });
 
@@ -57,33 +67,91 @@ document.getElementById("signupBtn").addEventListener("click", async () => {
   } catch (error) {
     message.textContent = error.message;
   }
-});
+};
 
-document.getElementById("loginBtn").addEventListener("click", async () => {
-  const email = document.getElementById("loginEmail").value.trim();
-  const password = document.getElementById("loginPassword").value;
-
+$("loginBtn").onclick = async () => {
   try {
+    const email = $("loginEmail").value.trim();
+    const password = $("loginPassword").value;
+
     await signInWithEmailAndPassword(auth, email, password);
-    message.textContent = "Login successful!";
   } catch (error) {
     message.textContent = error.message;
   }
-});
+};
 
-document.getElementById("logoutBtn").addEventListener("click", async () => {
+$("saveProfileBtn").onclick = async () => {
+  try {
+    const user = auth.currentUser;
+    if (!user) throw new Error("Please login again.");
+
+    const name = $("profileName").value.trim();
+    const mobile = $("mobile").value.trim();
+    const state = $("state").value;
+    const district = $("district").value.trim();
+    const city = $("city").value.trim();
+    const userType = $("userType").value;
+
+    if (!name || !mobile || !state || !district || !city || !userType) {
+      throw new Error("Please fill all profile details.");
+    }
+
+    if (!/^[0-9]{10}$/.test(mobile)) {
+      throw new Error("Enter a valid 10-digit mobile number.");
+    }
+
+    await setDoc(doc(db, "users", user.uid), {
+      name, email: user.email, mobile,
+      state, district, city, userType,
+      profileCompleted: true,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+
+    await updateProfile(user, { displayName: name });
+
+    $("welcomeName").textContent = "Welcome, " + name;
+    showSection("dashboard");
+    message.textContent = "Profile saved successfully!";
+  } catch (error) {
+    message.textContent = error.message;
+  }
+};
+
+$("logoutBtn").onclick = async () => {
   try {
     await signOut(auth);
-    message.textContent = "Logged out successfully";
+    message.textContent = "Logged out successfully.";
   } catch (error) {
     message.textContent = error.message;
   }
+};
+
+onAuthStateChanged(auth, async user => {
+  if (!user) {
+    showSection("auth");
+    return;
+  }
+
+  try {
+    const snap = await getDoc(doc(db, "users", user.uid));
+
+    if (snap.exists() && snap.data().profileCompleted === true) {
+      $("welcomeName").textContent =
+        "Welcome, " + (snap.data().name || user.email);
+      showSection("dashboard");
+    } else {
+      $("profileName").value = user.displayName || "";
+      showSection("profile");
+    }
+  } catch (error) {
+    message.textContent = error.message;
+    showSection("profile");
+  }
 });
 
-onAuthStateChanged(auth, (user) => {
-  document.getElementById("logoutBtn").hidden = !user;
-
-  if (user) {
-    message.textContent = "Welcome, " + (user.displayName || user.email);
-  }
+document.querySelectorAll(".category").forEach(button => {
+  button.onclick = () => {
+    $("categoryMessage").textContent =
+      button.dataset.category + " section will be available soon!";
+  };
 });
