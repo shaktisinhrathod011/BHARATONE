@@ -20,7 +20,7 @@ import {
   collection,
   getDocs,
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
-
+console.log("BHARATONE app.js loaded");
 const firebaseConfig = {
   apiKey: "AIzaSyA6Q4z1BC8IMewNq-XFLx7WNwGeCgF2Kl4",
   authDomain: "bharatone-360.firebaseapp.com",
