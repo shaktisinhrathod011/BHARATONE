@@ -1,194 +1,54 @@
 
-* {
-  box-sizing: border-box;
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--green:#087443;--dark:#064e32;--light:#f1f7f3;--line:#dce9df}
+body{font-family:Arial,sans-serif;background:var(--light);color:#183b2b;line-height:1.45}
+header{background:linear-gradient(135deg,var(--dark),#07945a);color:#fff;text-align:center;padding:24px 12px}
+header h2{font-size:27px;margin-bottom:6px}
+header p{color:#e7fff0;margin:0}
+.container{width:94%;max-width:850px;margin:22px auto}
+h1,h2,h3{color:var(--green);margin-bottom:10px}
+p{color:#64756b;margin-bottom:12px}
+.auth-box,.welcome-box,.section-heading,.filter-panel{background:#fff;padding:20px;border-radius:16px;box-shadow:0 5px 22px #0000000d;margin:15px 0}
+input,select,textarea{display:block;width:100%;padding:13px;margin:10px 0;border:1px solid #d5e1d8;border-radius:9px;background:#fff;font-size:15px;color:#183b2b;min-width:0}
+textarea{min-height:95px;resize:vertical;font-family:Arial,sans-serif}
+button{padding:13px 16px;border:0;border-radius:9px;background:var(--green);color:#fff;font-size:15px;font-weight:bold;cursor:pointer}
+button:active{transform:scale(.99)}
+.auth-box>button{width:100%;margin-top:9px}
+.secondary{background:#e7f2eb;color:#075b39;border:1px solid var(--line)}
+.logout{background:#a83232;width:100%;margin-top:22px}
+hr{border:0;border-top:1px solid #e5eee8;margin:20px 0}
+.categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:16px}
+.category{min-height:70px;background:#fff;color:#075b39;border:1px solid var(--line);box-shadow:0 3px 12px #00000008}
+.category:active{background:#dff2e5}
+[hidden]{display:none!important}
+.notice{overflow-wrap:anywhere;margin:12px 0;text-align:center}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.form-grid input,.form-grid select{margin:6px 0}
+.filter-row{margin:12px 0}
+.filter-row input{background:#fff}
+.listing-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 24px}
+.business-card,.property-card{background:#fff;padding:16px;border-radius:14px;border:1px solid var(--line);box-shadow:0 3px 12px #00000008;min-width:0}
+.business-card h3,.property-card h3{margin-bottom:7px;overflow-wrap:anywhere}
+.business-card p,.property-card p{margin:6px 0;overflow-wrap:anywhere}
+.property-card img{width:100%;height:175px;object-fit:cover;border-radius:10px;margin-bottom:10px;background:#edf4ef}
+.pill{display:inline-block;background:#e4f4e9;color:#075b39;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:bold;margin:0 5px 7px 0}
+.price{font-size:20px;font-weight:bold;color:#075b39;margin:8px 0}
+.card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.card-actions a,.card-actions button{flex:1;text-align:center;text-decoration:none;padding:10px 8px;border-radius:8px;font-size:13px;min-width:80px}
+.call-link{background:#087443;color:#fff}
+.wa-link{background:#20a65a;color:#fff}
+.edit-btn{background:#e7f2eb;color:#075b39}
+.delete-btn{background:#fae9e9;color:#a83232}
+.small-note{font-size:12px;color:#718078;margin:8px 0 0}
+.results-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#propertyCount{font-size:13px;color:#64756b}
+@media(max-width:560px){
+  .listing-grid{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr;gap:0}
+  .property-card img{height:200px}
 }
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f3f8f4;
-  color: #183528;
-}
-
-header {
-  background: linear-gradient(120deg, #064e36, #128052);
-  color: white;
-  text-align: center;
-  padding: 22px 12px;
-}
-
-header h2 {
-  margin: 0 0 8px;
-  font-size: 27px;
-}
-
-header p {
-  margin: 0;
-}
-
-.container {
-  width: 94%;
-  max-width: 1000px;
-  margin: 25px auto;
-}
-
-h1, h2 {
-  color: #10583d;
-}
-
-.auth-box, .welcome-box {
-  background: white;
-  padding: 22px;
-  margin: 18px 0;
-  border-radius: 16px;
-  box-shadow: 0 4px 18px #163d2612;
-}
-
-input, select, textarea {
-  width: 100%;
-  padding: 14px;
-  margin: 8px 0;
-  border: 1px solid #cbd9cf;
-  border-radius: 9px;
-  font-size: 16px;
-  background: white;
-}
-
-textarea {
-  min-height: 100px;
-  resize: vertical;
-}
-
-button {
-  border: 0;
-  border-radius: 9px;
-  padding: 13px 17px;
-  margin: 6px 3px;
-  background: #087849;
-  color: white;
-  font-size: 15px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:active {
-  transform: scale(.98);
-}
-
-button.secondary {
-  background: #e5eee8;
-  color: #14583d;
-}
-
-button.logout {
-  background: #a83232;
-}
-
-.categories {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
-}
-
-.categories button {
-  min-height: 58px;
-  margin: 0;
-  background: white;
-  color: #14583d;
-  border: 1px solid #d7e5da;
-  box-shadow: 0 2px 8px #163d260b;
-}
-
-.business-card {
-  background: white;
-  padding: 18px;
-  margin: 14px 0;
-  border-radius: 14px;
-  border: 1px solid #dce8df;
-  box-shadow: 0 3px 12px #163d260d;
-}
-
-.business-card h3 {
-  margin: 0 0 8px;
-  color: #10583d;
-  font-size: 20px;
-}
-
-.business-card p {
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.business-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 12px;
-}
-
-.business-actions a,
-.business-actions button {
-  display: inline-block;
-  text-decoration: none;
-  border: 0;
-  border-radius: 8px;
-  padding: 11px 13px;
-  margin: 0;
-  color: white;
-  background: #087849;
-  font-size: 14px;
-  font-weight: bold;
-}
-
-.business-actions .whatsapp {
-  background: #168b4c;
-}
-
-.business-actions .edit {
-  background: #285d9b;
-}
-
-.business-actions .delete {
-  background: #a83232;
-}
-
-.premium-label {
-  display: inline-block;
-  padding: 5px 9px;
-  border-radius: 20px;
-  background: #fff2c9;
-  color: #805600;
-  font-size: 12px;
-  font-weight: bold;
-  margin-bottom: 8px;
-}
-
-#message {
-  color: #10583d;
-  font-weight: bold;
-  overflow-wrap: anywhere;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-@media (max-width: 480px) {
-  .container {
-    width: 92%;
-  }
-
-  .auth-box, .welcome-box {
-    padding: 16px;
-  }
-
-  .categories {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .business-actions a,
-  .business-actions button {
-    flex: 1 1 42%;
-    text-align: center;
-  }
+@media(max-width:380px){
+  .categories{grid-template-columns:1fr}
+  .container{width:93%}
+  .auth-box,.welcome-box{padding:16px}
 }
