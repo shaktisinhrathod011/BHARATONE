@@ -12,6 +12,7 @@ import {
 
 import {
   getFirestore,
+  doc,
   setDoc,
   getDoc,
   serverTimestamp,
@@ -150,11 +151,6 @@ onAuthStateChanged(auth, async user => {
     showSection("profile");
   }
 });
-
-document.querySelectorAll(".category").forEach(button => {
-  button.onclick = () => {
-    $("categoryMessage").textContent =
-      button.dataset.category + " section will be available soon!";
   };
 });
 const businessSection = $("businessSection");
