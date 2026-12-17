@@ -1,12 +1,26 @@
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+
 import {
-  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  signOut, updateProfile, onAuthStateChanged
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  updateProfile,
+  onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+
 import {
-  getFirestore, doc, setDoc, getDoc, serverTimestamp, addDoc,
-  collection, getDocs, updateDoc, deleteDoc
+  getFirestore,
+  doc,
+  setDoc,
+  getDoc,
+  serverTimestamp,
+  addDoc,
+  collection,
+  getDocs,
+  updateDoc,
+  deleteDoc
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -22,7 +36,14 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-const $ = id => document.getElementById(id);
+
+const $ = id => {
+  const element = document.getElementById(id);
+  if (!element) {
+    console.error("Missing HTML element:", id);
+  }
+  return element;
+};
 
 let editingBusinessId = null;
 let editingPropertyId = null;
@@ -30,12 +51,21 @@ let businessesCache = [];
 let propertiesCache = [];
 
 function say(text) {
-  $("message").textContent = text || "";
+  const message = $("message");
+  if (message) message.textContent = text || "";
 }
 
 function showSection(section) {
-  ["authSection","profileSection","dashboardSection","businessSection","propertySection"]
-    .forEach(id => $(id).hidden = id !== section);
+  [
+    "authSection",
+    "profileSection",
+    "dashboardSection",
+    "businessSection",
+    "propertySection"
+  ].forEach(id => {
+    const element = $(id);
+    if (element) element.hidden = id !== section;
+  });
 }
 
 function validMobile(value) {
@@ -52,7 +82,7 @@ function safeText(tag, value, className) {
 function safeImageUrl(value) {
   try {
     const u = new URL(value);
-    return ["https:","http:"].includes(u.protocol) ? u.href : "";
+    return ["https:", "http:"].includes(u.protocol) ? u.href : "";
   } catch {
     return "";
   }
@@ -71,11 +101,18 @@ function makeActionLink(label, href, className) {
 function contactActions(mobile) {
   const wrap = document.createElement("div");
   wrap.className = "card-actions";
+
   const number = String(mobile || "").replace(/\D/g, "");
 
   if (number.length === 10) {
-    wrap.append(makeActionLink("Call Now", `tel:${number}`, "call-link"));
-    wrap.append(makeActionLink("WhatsApp", `https://wa.me/91${number}`, "wa-link"));
+    wrap.append(
+      makeActionLink("Call Now", `tel:${number}`, "call-link"),
+      makeActionLink(
+        "WhatsApp",
+        `https://wa.me/91${number}`,
+        "wa-link"
+      )
+    );
   }
 
   return wrap;
@@ -90,16 +127,26 @@ function ownerActions(id, ownerId, type) {
   const edit = document.createElement("button");
   edit.textContent = "Edit";
   edit.className = "edit-btn";
-  edit.onclick = () => type === "property"
-    ? startPropertyEdit(id)
-    : startBusinessEdit(id);
+
+  edit.onclick = () => {
+    if (type === "property") {
+      startPropertyEdit(id);
+    } else {
+      startBusinessEdit(id);
+    }
+  };
 
   const del = document.createElement("button");
   del.textContent = "Delete";
   del.className = "delete-btn";
-  del.onclick = () => type === "property"
-    ? removeProperty(id)
-    : removeBusiness(id);
+
+  del.onclick = () => {
+    if (type === "property") {
+      removeProperty(id);
+    } else {
+      removeBusiness(id);
+    }
+  };
 
   wrap.append(edit, del);
   return wrap;
@@ -113,12 +160,20 @@ $("signupBtn").onclick = async () => {
     const password = $("password").value;
 
     if (!name || !email || password.length < 6) {
-      throw new Error("Enter name, valid email and password (6+ characters).");
+      throw new Error(
+        "Enter name, valid email and password (6+ characters)."
+      );
     }
 
-    const result = await createUserWithEmailAndPassword(auth, email, password);
+    const result = await createUserWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
 
-    await updateProfile(result.user, { displayName: name });
+    await updateProfile(result.user, {
+      displayName: name
+    });
 
     await setDoc(doc(db, "users", result.user.uid), {
       name,
@@ -150,7 +205,9 @@ $("saveProfileBtn").onclick = async () => {
   try {
     const user = auth.currentUser;
 
-    if (!user) throw new Error("Please login again.");
+    if (!user) {
+      throw new Error("Please login again.");
+    }
 
     const name = $("profileName").value.trim();
     const mobile = $("mobile").value.trim();
@@ -167,22 +224,30 @@ $("saveProfileBtn").onclick = async () => {
       throw new Error("Enter a valid 10-digit mobile number.");
     }
 
-    await setDoc(doc(db, "users", user.uid), {
-      name,
-      email: user.email,
-      mobile,
-      state,
-      district,
-      city,
-      userType,
-      profileCompleted: true,
-      updatedAt: serverTimestamp()
-    }, { merge: true });
+    await setDoc(
+      doc(db, "users", user.uid),
+      {
+        name,
+        email: user.email,
+        mobile,
+        state,
+        district,
+        city,
+        userType,
+        profileCompleted: true,
+        updatedAt: serverTimestamp()
+      },
+      { merge: true }
+    );
 
-    await updateProfile(user, { displayName: name });
+    await updateProfile(user, {
+      displayName: name
+    });
 
     $("welcomeName").textContent = "Welcome, " + name;
+
     showSection("dashboardSection");
+
     say("Profile saved successfully!");
   } catch (e) {
     say(e.message);
@@ -209,11 +274,14 @@ onAuthStateChanged(auth, async user => {
   try {
     const snap = await getDoc(doc(db, "users", user.uid));
 
-    if (snap.exists() && snap.data().profileCompleted === true) {
+    if (
+      snap.exists() &&
+      snap.data().profileCompleted === true
+    ) {
       $("welcomeName").textContent =
         "Welcome, " + (snap.data().name || user.email);
 
-      showSection("dashboard");
+      showSection("dashboardSection");
     } else {
       $("profileName").value = user.displayName || "";
       showSection("profileSection");
@@ -233,17 +301,23 @@ document.querySelectorAll(".category").forEach(button => {
       showSection("businessSection");
       say("");
       await loadBusinesses();
+
     } else if (category === "Property") {
       showSection("propertySection");
       say("");
       await loadProperties();
+
     } else {
-      $("categoryMessage").textContent =
-        category + " section will be available soon!";
+      const msg = $("categoryMessage");
+      if (msg) {
+        msg.textContent =
+          category + " section will be available soon!";
+      }
     }
   };
 });
 
+// BACK TO DASHBOARD
 $("backDashboardBtn").onclick = () => {
   resetBusinessForm();
   showSection("dashboardSection");
@@ -258,7 +332,10 @@ $("backPropertyBtn").onclick = () => {
 $("addBusinessBtn").onclick = async () => {
   try {
     const user = auth.currentUser;
-    if (!user) throw new Error("Please login first.");
+
+    if (!user) {
+      throw new Error("Please login first.");
+    }
 
     const data = {
       name: $("businessName").value.trim(),
@@ -268,8 +345,15 @@ $("addBusinessBtn").onclick = async () => {
       description: $("businessDescription").value.trim()
     };
 
-    if (!data.name || !data.category || !data.city || !data.mobile) {
-      throw new Error("Fill business name, category, city and contact number.");
+    if (
+      !data.name ||
+      !data.category ||
+      !data.city ||
+      !data.mobile
+    ) {
+      throw new Error(
+        "Fill business name, category, city and contact number."
+      );
     }
 
     if (!validMobile(data.mobile)) {
@@ -277,14 +361,21 @@ $("addBusinessBtn").onclick = async () => {
     }
 
     if (editingBusinessId) {
-      const old = businessesCache.find(x => x.id === editingBusinessId);
+      const old = businessesCache.find(
+        x => x.id === editingBusinessId
+      );
 
       if (!old || old.ownerId !== user.uid) {
         throw new Error("You can edit only your own business.");
       }
 
-      await updateDoc(doc(db, "businesses", editingBusinessId), data);
+      await updateDoc(
+        doc(db, "businesses", editingBusinessId),
+        data
+      );
+
       say("Business updated successfully!");
+
     } else {
       await addDoc(collection(db, "businesses"), {
         ...data,
@@ -297,6 +388,7 @@ $("addBusinessBtn").onclick = async () => {
 
     resetBusinessForm();
     await loadBusinesses();
+
   } catch (e) {
     say(e.message);
   }
@@ -314,7 +406,9 @@ function resetBusinessForm() {
     "businessCity",
     "businessMobile",
     "businessDescription"
-  ].forEach(id => $(id).value = "");
+  ].forEach(id => {
+    $(id).value = "";
+  });
 
   $("addBusinessBtn").textContent = "Add Business";
   $("cancelBusinessEditBtn").hidden = true;
@@ -333,6 +427,7 @@ async function loadBusinesses() {
     }));
 
     renderBusinesses();
+
   } catch (e) {
     list.textContent = "Error loading businesses: " + e.message;
   }
@@ -351,7 +446,9 @@ function renderBusinesses() {
   );
 
   if (!rows.length) {
-    list.append(safeText("p", "No matching businesses found."));
+    list.append(
+      safeText("p", "No matching businesses found.")
+    );
     return;
   }
 
@@ -378,7 +475,9 @@ function renderBusinesses() {
 function startBusinessEdit(id) {
   const b = businessesCache.find(x => x.id === id);
 
-  if (!b || b.ownerId !== auth.currentUser?.uid) return;
+  if (!b || b.ownerId !== auth.currentUser?.uid) {
+    return;
+  }
 
   editingBusinessId = id;
 
@@ -391,19 +490,30 @@ function startBusinessEdit(id) {
   $("addBusinessBtn").textContent = "Update Business";
   $("cancelBusinessEditBtn").hidden = false;
 
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 }
 
 async function removeBusiness(id) {
   const b = businessesCache.find(x => x.id === id);
 
-  if (!b || b.ownerId !== auth.currentUser?.uid) return;
-  if (!confirm("Delete this business listing?")) return;
+  if (!b || b.ownerId !== auth.currentUser?.uid) {
+    return;
+  }
+
+  if (!confirm("Delete this business listing?")) {
+    return;
+  }
 
   try {
     await deleteDoc(doc(db, "businesses", id));
+
     say("Business deleted.");
+
     await loadBusinesses();
+
   } catch (e) {
     say(e.message);
   }
@@ -413,7 +523,10 @@ async function removeBusiness(id) {
 $("savePropertyBtn").onclick = async () => {
   try {
     const user = auth.currentUser;
-    if (!user) throw new Error("Please login first.");
+
+    if (!user) {
+      throw new Error("Please login first.");
+    }
 
     const data = {
       title: $("propertyTitle").value.trim(),
@@ -430,12 +543,20 @@ $("savePropertyBtn").onclick = async () => {
     };
 
     if (
-      !data.title || !data.type || !data.purpose ||
-      !data.price || data.price < 0 ||
-      !data.area || !data.state || !data.district ||
-      !data.city || !data.mobile
+      !data.title ||
+      !data.type ||
+      !data.purpose ||
+      !data.price ||
+      data.price < 0 ||
+      !data.area ||
+      !data.state ||
+      !data.district ||
+      !data.city ||
+      !data.mobile
     ) {
-      throw new Error("Please complete all required property details and enter a price.");
+      throw new Error(
+        "Please complete all required property details and enter a price."
+      );
     }
 
     if (!validMobile(data.mobile)) {
@@ -443,18 +564,27 @@ $("savePropertyBtn").onclick = async () => {
     }
 
     if (data.imageUrl && !safeImageUrl(data.imageUrl)) {
-      throw new Error("Photo URL must start with http:// or https://.");
+      throw new Error(
+        "Photo URL must start with http:// or https://."
+      );
     }
 
     if (editingPropertyId) {
-      const old = propertiesCache.find(x => x.id === editingPropertyId);
+      const old = propertiesCache.find(
+        x => x.id === editingPropertyId
+      );
 
       if (!old || old.ownerId !== user.uid) {
         throw new Error("You can edit only your own property.");
       }
 
-      await updateDoc(doc(db, "properties", editingPropertyId), data);
+      await updateDoc(
+        doc(db, "properties", editingPropertyId),
+        data
+      );
+
       say("Property updated successfully!");
+
     } else {
       await addDoc(collection(db, "properties"), {
         ...data,
@@ -468,6 +598,7 @@ $("savePropertyBtn").onclick = async () => {
 
     resetPropertyForm();
     await loadProperties();
+
   } catch (e) {
     say(e.message);
   }
@@ -511,7 +642,9 @@ function resetPropertyForm() {
     "propertyMobile",
     "propertyImage",
     "propertyDescription"
-  ].forEach(id => $(id).value = "");
+  ].forEach(id => {
+    $(id).value = "";
+  });
 
   $("propertyType").value = "";
   $("propertyPurpose").value = "";
@@ -539,11 +672,14 @@ async function loadProperties() {
 
       if (ap !== bp) return bp - ap;
 
-      return (b.createdAt?.seconds || 0) -
-             (a.createdAt?.seconds || 0);
+      return (
+        (b.createdAt?.seconds || 0) -
+        (a.createdAt?.seconds || 0)
+      );
     });
 
     renderProperties();
+
   } catch (e) {
     list.textContent = "Error loading properties: " + e.message;
   }
@@ -560,21 +696,31 @@ function renderProperties() {
 
   const rows = propertiesCache.filter(p => {
     const text = [
-      p.title, p.city, p.district,
-      p.state, p.description, p.area
+      p.title,
+      p.city,
+      p.district,
+      p.state,
+      p.description,
+      p.area
     ].join(" ").toLowerCase();
 
-    return (!q || text.includes(q)) &&
+    return (
+      (!q || text.includes(q)) &&
       (!type || p.type === type) &&
       (!purpose || p.purpose === purpose) &&
-      (!city || String(p.city || "").toLowerCase().includes(city));
+      (!city || String(p.city || "").toLowerCase().includes(city))
+    );
   });
 
-  $("propertyCount").textContent = `${rows.length} listing(s)`;
+  $("propertyCount").textContent =
+    `${rows.length} listing(s)`;
 
   if (!rows.length) {
     list.append(
-      safeText("p", "No properties found. Be the first to publish a listing.")
+      safeText(
+        "p",
+        "No properties found. Be the first to publish a listing."
+      )
     );
     return;
   }
@@ -587,6 +733,7 @@ function renderProperties() {
 
     if (imgUrl) {
       const img = document.createElement("img");
+
       img.src = imgUrl;
       img.alt = p.title || "Property photo";
       img.loading = "lazy";
@@ -597,7 +744,9 @@ function renderProperties() {
     }
 
     if (p.isPremium === true) {
-      card.append(safeText("span", "⭐ Featured", "pill"));
+      card.append(
+        safeText("span", "⭐ Featured", "pill")
+      );
     }
 
     card.append(
@@ -612,7 +761,8 @@ function renderProperties() {
       safeText("p", "📐 " + (p.area || "")),
       safeText(
         "p",
-        "📍 " + [p.city, p.district, p.state].filter(Boolean).join(", ")
+        "📍 " +
+        [p.city, p.district, p.state].filter(Boolean).join(", ")
       )
     );
 
@@ -632,7 +782,9 @@ function renderProperties() {
 function startPropertyEdit(id) {
   const p = propertiesCache.find(x => x.id === id);
 
-  if (!p || p.ownerId !== auth.currentUser?.uid) return;
+  if (!p || p.ownerId !== auth.currentUser?.uid) {
+    return;
+  }
 
   editingPropertyId = id;
 
@@ -652,19 +804,30 @@ function startPropertyEdit(id) {
   $("savePropertyBtn").textContent = "Update Property";
   $("cancelPropertyEditBtn").hidden = false;
 
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 }
 
 async function removeProperty(id) {
   const p = propertiesCache.find(x => x.id === id);
 
-  if (!p || p.ownerId !== auth.currentUser?.uid) return;
-  if (!confirm("Delete this property listing?")) return;
+  if (!p || p.ownerId !== auth.currentUser?.uid) {
+    return;
+  }
+
+  if (!confirm("Delete this property listing?")) {
+    return;
+  }
 
   try {
     await deleteDoc(doc(db, "properties", id));
+
     say("Property deleted.");
+
     await loadProperties();
+
   } catch (e) {
     say(e.message);
   }
