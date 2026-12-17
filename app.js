@@ -182,7 +182,7 @@ $("saveProfileBtn").onclick = async () => {
     await updateProfile(user, { displayName: name });
 
     $("welcomeName").textContent = "Welcome, " + name;
-    showSection("dashboard");
+    showSection("dashboardSection");
     say("Profile saved successfully!");
   } catch (e) {
     say(e.message);
