@@ -2,45 +2,127 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BHARATONE - One India</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BHARATONE - One India</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <header>
-    <h2>🇮🇳 BHARATONE</h2>
+<header>
+  <h2>🇮🇳 BHARATONE</h2>
+  <p>One India. Everything in One Place.</p>
+</header>
+
+<main class="container">
+
+<section id="authSection">
+  <h1>Welcome to BHARATONE</h1>
+  <p>India's All-in-One Digital Platform</p>
+
+  <div class="auth-box">
+    <h2>Create Account</h2>
+    <input id="name" placeholder="Full Name">
+    <input id="email" type="email" placeholder="Email Address">
+    <input id="password" type="password" placeholder="Password (6+ characters)">
+    <button id="signupBtn">Sign Up</button>
+
+    <hr>
+
+    <h2>Login</h2>
+    <input id="loginEmail" type="email" placeholder="Email Address">
+    <input id="loginPassword" type="password" placeholder="Password">
+    <button id="loginBtn">Login</button>
+  </div>
+</section>
+
+<section id="profileSection" hidden>
+  <div class="auth-box">
+    <h1>Complete Your Profile</h1>
+    <p>Welcome to BHARATONE!</p>
+
+    <input id="profileName" placeholder="Full Name">
+    <input id="mobile" type="tel" placeholder="Mobile Number">
+    
+    <select id="state">
+      <option value="">Select State</option>
+      <option>Gujarat</option>
+      <option>Maharashtra</option>
+      <option>Rajasthan</option>
+      <option>Madhya Pradesh</option>
+      <option>Uttar Pradesh</option>
+      <option>Delhi</option>
+      <option>Punjab</option>
+      <option>Haryana</option>
+      <option>Bihar</option>
+      <option>West Bengal</option>
+      <option>Karnataka</option>
+      <option>Kerala</option>
+      <option>Tamil Nadu</option>
+      <option>Telangana</option>
+      <option>Andhra Pradesh</option>
+      <option>Goa</option>
+      <option>Assam</option>
+      <option>Odisha</option>
+      <option>Jharkhand</option>
+      <option>Chhattisgarh</option>
+      <option>Himachal Pradesh</option>
+      <option>Uttarakhand</option>
+      <option>Jammu and Kashmir</option>
+      <option>Other</option>
+    </select>
+
+    <input id="district" placeholder="District">
+    <input id="city" placeholder="City / Village">
+
+    <select id="userType">
+      <option value="">Select User Type</option>
+      <option>Customer</option>
+      <option>Business Owner</option>
+      <option>Trader</option>
+      <option>Service Provider</option>
+      <option>Job Seeker</option>
+      <option>Other</option>
+    </select>
+
+    <button id="saveProfileBtn">Save Profile & Continue</button>
+  </div>
+</section>
+
+<section id="dashboardSection" hidden>
+  <div class="welcome-box">
+    <h1 id="welcomeName">Welcome!</h1>
     <p>One India. Everything in One Place.</p>
-  </header>
+  </div>
 
-  <main class="container">
-    <h1>Welcome to BHARATONE</h1>
-    <p>India's All-in-One Digital Platform</p>
+  <h2>Explore BHARATONE</h2>
+  <p>Choose a category</p>
 
-    <div class="auth-box">
-      <h2>Create Account</h2>
+  <div class="categories">
+    <button class="category" data-category="Property">🏠 Property</button>
+    <button class="category" data-category="Jobs & Careers">💼 Jobs & Careers</button>
+    <button class="category" data-category="Vehicles">🚗 Vehicles</button>
+    <button class="category" data-category="Local Services">🛠️ Local Services</button>
+    <button class="category" data-category="Business Directory">🏢 Business Directory</button>
+    <button class="category" data-category="Shopping">🛍️ Shopping</button>
+    <button class="category" data-category="Agriculture">🌾 Agriculture</button>
+    <button class="category" data-category="Transport">🚚 Transport</button>
+    <button class="category" data-category="Education">🎓 Education</button>
+    <button class="category" data-category="Travel & Hotels">✈️ Travel & Hotels</button>
+    <button class="category" data-category="Food & Catering">🍽️ Food & Catering</button>
+    <button class="category" data-category="Events & Wedding">💍 Events & Wedding</button>
+    <button class="category" data-category="Health Directory">🏥 Health Directory</button>
+    <button class="category" data-category="Rentals">🏘️ Rentals</button>
+    <button class="category" data-category="Digital Services">💻 Digital Services</button>
+  </div>
 
-      <input type="text" id="name" placeholder="Full Name">
-      <input type="email" id="email" placeholder="Email Address">
-      <input type="password" id="password" placeholder="Password (6+ characters)">
+  <p id="categoryMessage"></p>
+  <button id="logoutBtn" class="logout">Logout</button>
+</section>
 
-      <button id="signupBtn">Sign Up</button>
+<p id="message"></p>
+</main>
 
-      <hr>
-
-      <h2>Login</h2>
-
-      <input type="email" id="loginEmail" placeholder="Email Address">
-      <input type="password" id="loginPassword" placeholder="Password">
-
-      <button id="loginBtn">Login</button>
-
-      <p id="message"></p>
-      <button id="logoutBtn" hidden>Logout</button>
-    </div>
-  </main>
-
-  <script type="module" src="app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
