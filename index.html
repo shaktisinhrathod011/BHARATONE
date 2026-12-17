@@ -120,7 +120,24 @@
   <button id="logoutBtn" class="logout">Logout</button>
 </section>
 
-<p id="message"></p>
+<section id="businessSection" hidden>
+  <div class="auth-box">
+    <h2>🏢 Business Directory</h2>
+    <p>Add your business and connect with customers.</p>
+
+    <input id="businessName" placeholder="Business Name">
+    <input id="businessCategory" placeholder="Business Category">
+    <input id="businessCity" placeholder="City">
+    <input id="businessMobile" type="tel" placeholder="Contact Number">
+    <textarea id="businessDescription" placeholder="Describe your business"></textarea>
+
+    <button id="addBusinessBtn">Add Business</button>
+    <button id="backDashboardBtn" type="button">Back to Dashboard</button>
+  </div>
+
+  <h2>Available Businesses</h2>
+  <div id="businessList"></div>
+</section>
 </main>
 
 <script type="module" src="app.js?v=2"></script>
