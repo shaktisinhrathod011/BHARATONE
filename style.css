@@ -1,159 +1,194 @@
 
 * {
-  margin: 0;
-  padding: 0;
   box-sizing: border-box;
 }
 
 body {
+  margin: 0;
   font-family: Arial, sans-serif;
-  background: #f1f7f3;
-  color: #183b2b;
+  background: #f3f8f4;
+  color: #183528;
 }
 
 header {
-  background: linear-gradient(135deg,#064e32,#07945a);
+  background: linear-gradient(120deg, #064e36, #128052);
   color: white;
   text-align: center;
-  padding: 25px 12px;
+  padding: 22px 12px;
 }
 
 header h2 {
+  margin: 0 0 8px;
   font-size: 27px;
-  margin-bottom: 8px;
+}
+
+header p {
+  margin: 0;
 }
 
 .container {
   width: 94%;
-  max-width: 650px;
+  max-width: 1000px;
   margin: 25px auto;
 }
 
 h1, h2 {
-  color: #087443;
-  margin-bottom: 12px;
-}
-
-p {
-  margin-bottom: 15px;
-  color: #64756b;
+  color: #10583d;
 }
 
 .auth-box, .welcome-box {
   background: white;
   padding: 22px;
-  border-radius: 16px;
-  box-shadow: 0 5px 22px #00000012;
   margin: 18px 0;
+  border-radius: 16px;
+  box-shadow: 0 4px 18px #163d2612;
 }
 
-input, select {
-  display: block;
+input, select, textarea {
   width: 100%;
   padding: 14px;
-  margin: 12px 0;
-  border: 1px solid #d5e1d8;
+  margin: 8px 0;
+  border: 1px solid #cbd9cf;
   border-radius: 9px;
+  font-size: 16px;
   background: white;
-  font-size: 15px;
+}
+
+textarea {
+  min-height: 100px;
+  resize: vertical;
 }
 
 button {
-  padding: 14px;
   border: 0;
   border-radius: 9px;
-  background: #087443;
+  padding: 13px 17px;
+  margin: 6px 3px;
+  background: #087849;
   color: white;
   font-size: 15px;
   font-weight: bold;
   cursor: pointer;
 }
 
-.auth-box > button, .logout {
-  width: 100%;
-  margin-top: 10px;
+button:active {
+  transform: scale(.98);
 }
 
-hr {
-  border: 0;
-  border-top: 1px solid #e5eee8;
-  margin: 22px 0;
+button.secondary {
+  background: #e5eee8;
+  color: #14583d;
+}
+
+button.logout {
+  background: #a83232;
 }
 
 .categories {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  margin-top: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
 }
 
-.category {
-  min-height: 75px;
+.categories button {
+  min-height: 58px;
+  margin: 0;
   background: white;
-  color: #075b39;
-  border: 1px solid #dce9df;
-  box-shadow: 0 3px 12px #00000008;
+  color: #14583d;
+  border: 1px solid #d7e5da;
+  box-shadow: 0 2px 8px #163d260b;
 }
 
-.category:active {
-  background: #dff2e5;
+.business-card {
+  background: white;
+  padding: 18px;
+  margin: 14px 0;
+  border-radius: 14px;
+  border: 1px solid #dce8df;
+  box-shadow: 0 3px 12px #163d260d;
 }
 
-.logout {
-  background: #a83232;
-  margin-top: 25px;
+.business-card h3 {
+  margin: 0 0 8px;
+  color: #10583d;
+  font-size: 20px;
 }
 
-#welcomeName {
-  font-size: 25px;
-}
-
-#message, #categoryMessage {
+.business-card p {
+  line-height: 1.5;
   overflow-wrap: anywhere;
-  margin-top: 15px;
-  text-align: center;
+}
+
+.business-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.business-actions a,
+.business-actions button {
+  display: inline-block;
+  text-decoration: none;
+  border: 0;
+  border-radius: 8px;
+  padding: 11px 13px;
+  margin: 0;
+  color: white;
+  background: #087849;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.business-actions .whatsapp {
+  background: #168b4c;
+}
+
+.business-actions .edit {
+  background: #285d9b;
+}
+
+.business-actions .delete {
+  background: #a83232;
+}
+
+.premium-label {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #fff2c9;
+  color: #805600;
+  font-size: 12px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+#message {
+  color: #10583d;
+  font-weight: bold;
+  overflow-wrap: anywhere;
 }
 
 [hidden] {
   display: none !important;
 }
 
-@media (max-width: 380px) {
-  .categories {
-    grid-template-columns: 1fr;
+@media (max-width: 480px) {
+  .container {
+    width: 92%;
   }
-}
-textarea {
-  display: block;
-  width: 100%;
-  min-height: 100px;
-  padding: 14px;
-  margin: 12px 0;
-  border: 1px solid #d5e1d8;
-  border-radius: 9px;
-  font-size: 15px;
-  font-family: Arial, sans-serif;
-}
 
-#businessSection .auth-box button {
-  width: 100%;
-  margin-top: 10px;
-}
+  .auth-box, .welcome-box {
+    padding: 16px;
+  }
 
-.business-card {
-  background: white;
-  padding: 18px;
-  margin: 12px 0;
-  border-radius: 14px;
-  border: 1px solid #dce9df;
-  box-shadow: 0 3px 12px #00000008;
-}
+  .categories {
+    grid-template-columns: 1fr 1fr;
+  }
 
-.business-card h3 {
-  color: #087443;
-  margin-bottom: 8px;
-}
-
-.business-card p {
-  margin: 6px 0;
+  .business-actions a,
+  .business-actions button {
+    flex: 1 1 42%;
+    text-align: center;
+  }
 }
