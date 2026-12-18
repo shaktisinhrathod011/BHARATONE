@@ -1,3 +1,4 @@
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
 
 import {
@@ -12,14 +13,16 @@ import {
 import {
   getFirestore,
   doc,
-  setDoc,
   getDoc,
-  serverTimestamp,
-  addDoc,
+  setDoc,
   collection,
+  addDoc,
   getDocs,
   updateDoc,
-  deleteDoc
+  deleteDoc,
+  serverTimestamp,
+  query,
+  where
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -36,34 +39,45 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-const $ = id => {
-  const element = document.getElementById(id);
-  if (!element) {
-    console.error("Missing HTML element:", id);
-  }
-  return element;
-};
+const $ = id => document.getElementById(id);
+const listingsRef = collection(db, "listings");
 
-let editingBusinessId = null;
-let editingPropertyId = null;
-let businessesCache = [];
-let propertiesCache = [];
+let user = null;
+let activeCategory = "";
+let editingId = null;
+let listings = [];
 
-function say(text) {
-  const message = $("message");
-  if (message) message.textContent = text || "";
+const categories = [
+  ["Property Marketplace", "🏠", "Buy, sell and rent property"],
+  ["Jobs & Careers", "💼", "Find jobs and hire talent"],
+  ["Vehicles", "🚗", "Cars, bikes and commercial vehicles"],
+  ["Local Services", "🛠️", "Find local professionals"],
+  ["Business Directory", "🏢", "Discover businesses"],
+  ["Shopping", "🛍️", "Products and shopping"],
+  ["Agriculture", "🌾", "Farm produce and services"],
+  ["Transport", "🚚", "Transport and logistics"],
+  ["Education", "🎓", "Courses, tutors and institutes"],
+  ["Travel & Hotels", "✈️", "Trips, stays and travel"],
+  ["Food & Catering", "🍽️", "Food and catering"],
+  ["Events & Wedding", "💍", "Events and wedding services"],
+  ["Health Directory", "🏥", "Clinics and health directory"],
+  ["Rentals", "🏘️", "Rent equipment and other items"],
+  ["Digital Services", "💻", "Online and IT services"]
+];
+
+function message(id, text, error = false) {
+  $(id).textContent = text || "";
+  $(id).style.color = error ? "#a33b31" : "#087443";
 }
 
-function showSection(section) {
+function showSection(id) {
   [
     "authSection",
     "profileSection",
     "dashboardSection",
-    "businessSection",
-    "propertySection"
-  ].forEach(id => {
-    const element = $(id);
-    if (element) element.hidden = id !== section;
+    "listingSection"
+  ].forEach(section => {
+    $(section).hidden = section !== id;
   });
 }
 
@@ -71,103 +85,59 @@ function validMobile(value) {
   return /^[0-9]{10}$/.test(value);
 }
 
-function safeText(tag, value, className) {
-  const el = document.createElement(tag);
-  el.textContent = value ?? "";
-  if (className) el.className = className;
-  return el;
+function createElement(tag, text = "", className = "") {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  if (className) element.className = className;
+  return element;
 }
 
-function safeImageUrl(value) {
+/* LOGIN / SIGNUP TABS */
+
+document.querySelectorAll(".tab").forEach(button => {
+  button.addEventListener("click", () => {
+    const signup = button.dataset.tab === "signup";
+
+    $("loginForm").hidden = signup;
+    $("signupForm").hidden = !signup;
+
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.classList.toggle("active", tab === button);
+    });
+
+    message("authMessage", "");
+  });
+});
+
+/* LOGIN */
+
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
   try {
-    const u = new URL(value);
-    return ["https:", "http:"].includes(u.protocol) ? u.href : "";
-  } catch {
-    return "";
-  }
-}
-
-function makeActionLink(label, href, className) {
-  const a = document.createElement("a");
-  a.textContent = label;
-  a.href = href;
-  a.className = className;
-  a.target = "_blank";
-  a.rel = "noopener noreferrer";
-  return a;
-}
-
-function contactActions(mobile) {
-  const wrap = document.createElement("div");
-  wrap.className = "card-actions";
-
-  const number = String(mobile || "").replace(/\D/g, "");
-
-  if (number.length === 10) {
-    wrap.append(
-      makeActionLink("Call Now", `tel:${number}`, "call-link"),
-      makeActionLink(
-        "WhatsApp",
-        `https://wa.me/91${number}`,
-        "wa-link"
-      )
+    await signInWithEmailAndPassword(
+      auth,
+      $("loginEmail").value.trim(),
+      $("loginPassword").value
     );
+  } catch (error) {
+    message("authMessage", error.message, true);
   }
+});
 
-  return wrap;
-}
+/* SIGNUP */
 
-function ownerActions(id, ownerId, type) {
-  const wrap = document.createElement("div");
-  wrap.className = "card-actions";
+$("signupForm").addEventListener("submit", async event => {
+  event.preventDefault();
 
-  if (auth.currentUser?.uid !== ownerId) return wrap;
-
-  const edit = document.createElement("button");
-  edit.textContent = "Edit";
-  edit.className = "edit-btn";
-
-  edit.onclick = () => {
-    if (type === "property") {
-      startPropertyEdit(id);
-    } else {
-      startBusinessEdit(id);
-    }
-  };
-
-  const del = document.createElement("button");
-  del.textContent = "Delete";
-  del.className = "delete-btn";
-
-  del.onclick = () => {
-    if (type === "property") {
-      removeProperty(id);
-    } else {
-      removeBusiness(id);
-    }
-  };
-
-  wrap.append(edit, del);
-  return wrap;
-}
-
-// SIGN UP
-$("signupBtn").onclick = async () => {
   try {
-    const name = $("name").value.trim();
-    const email = $("email").value.trim();
-    const password = $("password").value;
-
-    if (!name || !email || password.length < 6) {
-      throw new Error(
-        "Enter name, valid email and password (6+ characters)."
-      );
-    }
+    const name = $("signupName").value.trim();
+    const email = $("signupEmail").value.trim();
 
     const result = await createUserWithEmailAndPassword(
       auth,
       email,
-      password
+      $("signupPassword").value
     );
 
     await updateProfile(result.user, {
@@ -177,657 +147,498 @@ $("signupBtn").onclick = async () => {
     await setDoc(doc(db, "users", result.user.uid), {
       name,
       email,
+      profileCompleted: false,
       createdAt: serverTimestamp()
     });
 
-    say("Account created successfully!");
-  } catch (e) {
-    say(e.message);
+  } catch (error) {
+    message("authMessage", error.message, true);
   }
-};
+});
 
-// LOGIN
-$("loginBtn").onclick = async () => {
+/* PROFILE */
+
+$("profileForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
   try {
-    await signInWithEmailAndPassword(
-      auth,
-      $("loginEmail").value.trim(),
-      $("loginPassword").value
-    );
-  } catch (e) {
-    say(e.message);
-  }
-};
-
-// SAVE PROFILE
-$("saveProfileBtn").onclick = async () => {
-  try {
-    const user = auth.currentUser;
-
-    if (!user) {
-      throw new Error("Please login again.");
-    }
-
-    const name = $("profileName").value.trim();
-    const mobile = $("mobile").value.trim();
-    const state = $("state").value;
-    const district = $("district").value.trim();
-    const city = $("city").value.trim();
-    const userType = $("userType").value;
-
-    if (!name || !mobile || !state || !district || !city || !userType) {
-      throw new Error("Please fill all profile details.");
-    }
+    const mobile = $("profileMobile").value.trim();
 
     if (!validMobile(mobile)) {
       throw new Error("Enter a valid 10-digit mobile number.");
     }
 
+    const profile = {
+      name: $("profileName").value.trim(),
+      mobile,
+      state: $("profileState").value.trim(),
+      district: $("profileDistrict").value.trim(),
+      city: $("profileCity").value.trim(),
+      userType: $("profileType").value,
+      profileCompleted: true,
+      email: user.email
+    };
+
     await setDoc(
       doc(db, "users", user.uid),
       {
-        name,
-        email: user.email,
-        mobile,
-        state,
-        district,
-        city,
-        userType,
-        profileCompleted: true,
+        ...profile,
         updatedAt: serverTimestamp()
       },
       { merge: true }
     );
 
     await updateProfile(user, {
-      displayName: name
+      displayName: profile.name
     });
 
-    $("welcomeName").textContent = "Welcome, " + name;
+    dashboard(profile.name);
 
-    showSection("dashboardSection");
-
-    say("Profile saved successfully!");
-  } catch (e) {
-    say(e.message);
+  } catch (error) {
+    message("profileMessage", error.message, true);
   }
-};
+});
 
-// LOGOUT
-$("logoutBtn").onclick = async () => {
-  try {
-    await signOut(auth);
-    say("Logged out successfully.");
-  } catch (e) {
-    say(e.message);
-  }
-};
+/* LOGOUT */
 
-// LOGIN STATE
-onAuthStateChanged(auth, async user => {
-  if (!user) {
+$("logoutBtn").addEventListener("click", () => {
+  signOut(auth);
+});
+
+/* DASHBOARD */
+
+function dashboard(name) {
+  $("welcomeTitle").textContent =
+    "Welcome, " + (name || "to BHARATONE");
+
+  $("userBadge").textContent = name || user.email;
+  $("userBadge").hidden = false;
+  $("logoutBtn").hidden = false;
+
+  showSection("dashboardSection");
+}
+
+/* CATEGORY DISPLAY */
+
+function displayCategories() {
+  const grid = $("categoryGrid");
+
+  categories.forEach(([name, icon, description]) => {
+    const button = createElement("button", "", "cat");
+    const emoji = createElement("span", icon, "ico");
+    const details = document.createElement("span");
+
+    details.append(
+      createElement("strong", name),
+      createElement("small", description)
+    );
+
+    button.append(emoji, details);
+
+    button.addEventListener("click", () => {
+      openCategory(name);
+    });
+
+    grid.append(button);
+  });
+}
+
+displayCategories();
+
+/* AUTHENTICATION STATE */
+
+onAuthStateChanged(auth, async currentUser => {
+  user = currentUser;
+
+  if (!currentUser) {
+    $("userBadge").hidden = true;
+    $("logoutBtn").hidden = true;
     showSection("authSection");
     return;
   }
 
   try {
-    const snap = await getDoc(doc(db, "users", user.uid));
+    const profileSnapshot = await getDoc(
+      doc(db, "users", currentUser.uid)
+    );
 
     if (
-      snap.exists() &&
-      snap.data().profileCompleted === true
+      profileSnapshot.exists() &&
+      profileSnapshot.data().profileCompleted
     ) {
-      $("welcomeName").textContent =
-        "Welcome, " + (snap.data().name || user.email);
-
-      showSection("dashboardSection");
+      dashboard(
+        profileSnapshot.data().name ||
+        currentUser.displayName ||
+        currentUser.email
+      );
     } else {
-      $("profileName").value = user.displayName || "";
+      $("profileName").value =
+        currentUser.displayName || "";
       showSection("profileSection");
     }
-  } catch (e) {
-    say(e.message);
+
+  } catch (error) {
     showSection("profileSection");
+    message("profileMessage", error.message, true);
   }
 });
 
-// CATEGORY NAVIGATION
-document.querySelectorAll(".category").forEach(button => {
-  button.onclick = async () => {
-    const category = button.dataset.category;
+/* OPEN CATEGORY */
 
-    if (category === "Business Directory") {
-      showSection("businessSection");
-      say("");
-      await loadBusinesses();
+function openCategory(category) {
+  activeCategory = category;
+  editingId = null;
 
-    } else if (category === "Property") {
-      showSection("propertySection");
-      say("");
-      await loadProperties();
+  $("activeCategoryTitle").textContent = category;
 
-    } else {
-      const msg = $("categoryMessage");
-      if (msg) {
-        msg.textContent =
-          category + " section will be available soon!";
-      }
-    }
-  };
+  const selected = categories.find(item => item[0] === category);
+
+  $("activeCategoryDesc").textContent =
+    selected ? selected[2] : "";
+
+  $("searchInput").value = "";
+  $("listingFormPanel").hidden = true;
+
+  showSection("listingSection");
+  loadListings();
+}
+
+$("backBtn").addEventListener("click", () => {
+  showSection("dashboardSection");
 });
 
-// BACK TO DASHBOARD
-$("backDashboardBtn").onclick = () => {
-  resetBusinessForm();
-  showSection("dashboardSection");
-};
+$("newListingBtn").addEventListener("click", () => {
+  openListingForm();
+});
 
-$("backPropertyBtn").onclick = () => {
-  resetPropertyForm();
-  showSection("dashboardSection");
-};
+$("emptyAddBtn").addEventListener("click", () => {
+  openListingForm();
+});
 
-// BUSINESS DIRECTORY
-$("addBusinessBtn").onclick = async () => {
-  try {
-    const user = auth.currentUser;
+$("closeFormBtn").addEventListener("click", closeListingForm);
+$("cancelFormBtn").addEventListener("click", closeListingForm);
 
-    if (!user) {
-      throw new Error("Please login first.");
-    }
+$("searchInput").addEventListener("input", renderListings);
+$("cityFilter").addEventListener("change", renderListings);
+$("sortFilter").addEventListener("change", renderListings);
 
-    const data = {
-      name: $("businessName").value.trim(),
-      category: $("businessCategory").value.trim(),
-      city: $("businessCity").value.trim(),
-      mobile: $("businessMobile").value.trim(),
-      description: $("businessDescription").value.trim()
-    };
+/* ADD / EDIT FORM */
 
-    if (
-      !data.name ||
-      !data.category ||
-      !data.city ||
-      !data.mobile
-    ) {
-      throw new Error(
-        "Fill business name, category, city and contact number."
-      );
-    }
+function openListingForm(item = null) {
+  editingId = item ? item.id : null;
 
-    if (!validMobile(data.mobile)) {
-      throw new Error("Enter a valid 10-digit mobile number.");
-    }
+  $("formTitle").textContent =
+    editingId ? "Edit Listing" : "Add a Listing";
 
-    if (editingBusinessId) {
-      const old = businessesCache.find(
-        x => x.id === editingBusinessId
-      );
+  $("saveListingBtn").textContent =
+    editingId ? "Save Changes" : "Publish Listing";
 
-      if (!old || old.ownerId !== user.uid) {
-        throw new Error("You can edit only your own business.");
-      }
+  $("itemTitle").value = item?.title || "";
+  $("itemType").value = item?.type || "For Sale";
+  $("itemPrice").value = item?.price ?? "";
+  $("itemState").value = item?.state || "";
+  $("itemCity").value = item?.city || "";
+  $("itemMobile").value = item?.mobile || "";
+  $("itemImage").value = item?.imageUrl || "";
+  $("itemDescription").value = item?.description || "";
 
-      await updateDoc(
-        doc(db, "businesses", editingBusinessId),
-        data
-      );
+  $("listingFormPanel").hidden = false;
+  message("formMessage", "");
 
-      say("Business updated successfully!");
-
-    } else {
-      await addDoc(collection(db, "businesses"), {
-        ...data,
-        ownerId: user.uid,
-        createdAt: serverTimestamp()
-      });
-
-      say("Business added successfully!");
-    }
-
-    resetBusinessForm();
-    await loadBusinesses();
-
-  } catch (e) {
-    say(e.message);
-  }
-};
-
-$("cancelBusinessEditBtn").onclick = resetBusinessForm;
-$("businessSearch").oninput = renderBusinesses;
-
-function resetBusinessForm() {
-  editingBusinessId = null;
-
-  [
-    "businessName",
-    "businessCategory",
-    "businessCity",
-    "businessMobile",
-    "businessDescription"
-  ].forEach(id => {
-    $(id).value = "";
-  });
-
-  $("addBusinessBtn").textContent = "Add Business";
-  $("cancelBusinessEditBtn").hidden = true;
-}
-
-async function loadBusinesses() {
-  const list = $("businessList");
-  list.textContent = "Loading businesses...";
-
-  try {
-    const snap = await getDocs(collection(db, "businesses"));
-
-    businessesCache = snap.docs.map(d => ({
-      id: d.id,
-      ...d.data()
-    }));
-
-    renderBusinesses();
-
-  } catch (e) {
-    list.textContent = "Error loading businesses: " + e.message;
-  }
-}
-
-function renderBusinesses() {
-  const list = $("businessList");
-  list.replaceChildren();
-
-  const q = $("businessSearch").value.trim().toLowerCase();
-
-  const rows = businessesCache.filter(b =>
-    [b.name, b.category, b.city].some(v =>
-      String(v || "").toLowerCase().includes(q)
-    )
-  );
-
-  if (!rows.length) {
-    list.append(
-      safeText("p", "No matching businesses found.")
-    );
-    return;
-  }
-
-  rows.forEach(b => {
-    const card = document.createElement("article");
-    card.className = "business-card";
-
-    card.append(
-      safeText("h3", b.name),
-      safeText("span", b.category, "pill"),
-      safeText("p", "📍 " + (b.city || "")),
-      safeText("p", b.description || "")
-    );
-
-    card.append(
-      contactActions(b.mobile),
-      ownerActions(b.id, b.ownerId, "business")
-    );
-
-    list.append(card);
-  });
-}
-
-function startBusinessEdit(id) {
-  const b = businessesCache.find(x => x.id === id);
-
-  if (!b || b.ownerId !== auth.currentUser?.uid) {
-    return;
-  }
-
-  editingBusinessId = id;
-
-  $("businessName").value = b.name || "";
-  $("businessCategory").value = b.category || "";
-  $("businessCity").value = b.city || "";
-  $("businessMobile").value = b.mobile || "";
-  $("businessDescription").value = b.description || "";
-
-  $("addBusinessBtn").textContent = "Update Business";
-  $("cancelBusinessEditBtn").hidden = false;
-
-  window.scrollTo({
-    top: 0,
+  $("listingFormPanel").scrollIntoView({
     behavior: "smooth"
   });
 }
 
-async function removeBusiness(id) {
-  const b = businessesCache.find(x => x.id === id);
-
-  if (!b || b.ownerId !== auth.currentUser?.uid) {
-    return;
-  }
-
-  if (!confirm("Delete this business listing?")) {
-    return;
-  }
-
-  try {
-    await deleteDoc(doc(db, "businesses", id));
-
-    say("Business deleted.");
-
-    await loadBusinesses();
-
-  } catch (e) {
-    say(e.message);
-  }
+function closeListingForm() {
+  editingId = null;
+  $("listingForm").reset();
+  $("listingFormPanel").hidden = true;
+  message("formMessage", "");
 }
 
-// PROPERTY MARKETPLACE
-$("savePropertyBtn").onclick = async () => {
+/* SAVE LISTING */
+
+$("listingForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
   try {
-    const user = auth.currentUser;
+    const mobile = $("itemMobile").value.trim();
+    const imageInput = $("itemImage").value.trim();
 
-    if (!user) {
-      throw new Error("Please login first.");
-    }
-
-    const data = {
-      title: $("propertyTitle").value.trim(),
-      type: $("propertyType").value,
-      purpose: $("propertyPurpose").value,
-      price: Number($("propertyPrice").value),
-      area: $("propertyArea").value.trim(),
-      state: $("propertyState").value.trim(),
-      district: $("propertyDistrict").value.trim(),
-      city: $("propertyCity").value.trim(),
-      mobile: $("propertyMobile").value.trim(),
-      imageUrl: $("propertyImage").value.trim(),
-      description: $("propertyDescription").value.trim()
-    };
-
-    if (
-      !data.title ||
-      !data.type ||
-      !data.purpose ||
-      !data.price ||
-      data.price < 0 ||
-      !data.area ||
-      !data.state ||
-      !data.district ||
-      !data.city ||
-      !data.mobile
-    ) {
-      throw new Error(
-        "Please complete all required property details and enter a price."
-      );
-    }
-
-    if (!validMobile(data.mobile)) {
+    if (!validMobile(mobile)) {
       throw new Error("Enter a valid 10-digit contact number.");
     }
 
-    if (data.imageUrl && !safeImageUrl(data.imageUrl)) {
-      throw new Error(
-        "Photo URL must start with http:// or https://."
-      );
+    let imageUrl = "";
+
+    if (imageInput) {
+      const url = new URL(imageInput);
+
+      if (!["https:", "http:"].includes(url.protocol)) {
+        throw new Error("Image URL must start with http or https.");
+      }
+
+      imageUrl = url.href;
     }
 
-    if (editingPropertyId) {
-      const old = propertiesCache.find(
-        x => x.id === editingPropertyId
+    const data = {
+      category: activeCategory,
+      title: $("itemTitle").value.trim(),
+      type: $("itemType").value,
+      price: $("itemPrice").value === ""
+        ? null
+        : Number($("itemPrice").value),
+      state: $("itemState").value.trim(),
+      city: $("itemCity").value.trim(),
+      mobile,
+      imageUrl,
+      description: $("itemDescription").value.trim(),
+      ownerId: user.uid,
+      ownerName: user.displayName || user.email,
+      updatedAt: serverTimestamp()
+    };
+
+    if (!data.title || !data.state || !data.city) {
+      throw new Error("Please enter title, state and city.");
+    }
+
+    if (editingId) {
+      const oldItem = listings.find(
+        item => item.id === editingId
       );
 
-      if (!old || old.ownerId !== user.uid) {
-        throw new Error("You can edit only your own property.");
+      if (!oldItem || oldItem.ownerId !== user.uid) {
+        throw new Error("You can edit only your own listing.");
       }
 
       await updateDoc(
-        doc(db, "properties", editingPropertyId),
+        doc(db, "listings", editingId),
         data
       );
 
-      say("Property updated successfully!");
-
     } else {
-      await addDoc(collection(db, "properties"), {
+      await addDoc(listingsRef, {
         ...data,
-        ownerId: user.uid,
-        isPremium: false,
         createdAt: serverTimestamp()
       });
-
-      say("Property published successfully!");
     }
 
-    resetPropertyForm();
-    await loadProperties();
+    closeListingForm();
+    await loadListings();
 
-  } catch (e) {
-    say(e.message);
+  } catch (error) {
+    message("formMessage", error.message, true);
   }
-};
-
-$("cancelPropertyEditBtn").onclick = resetPropertyForm;
-
-[
-  "propertySearch",
-  "filterPropertyType",
-  "filterPropertyPurpose",
-  "filterPropertyCity"
-].forEach(id => {
-  $(id).addEventListener(
-    id === "propertySearch" || id === "filterPropertyCity"
-      ? "input"
-      : "change",
-    renderProperties
-  );
 });
 
-$("clearPropertyFilters").onclick = () => {
-  $("propertySearch").value = "";
-  $("filterPropertyType").value = "";
-  $("filterPropertyPurpose").value = "";
-  $("filterPropertyCity").value = "";
+/* LOAD LISTINGS */
 
-  renderProperties();
-};
-
-function resetPropertyForm() {
-  editingPropertyId = null;
-
-  [
-    "propertyTitle",
-    "propertyPrice",
-    "propertyArea",
-    "propertyState",
-    "propertyDistrict",
-    "propertyCity",
-    "propertyMobile",
-    "propertyImage",
-    "propertyDescription"
-  ].forEach(id => {
-    $(id).value = "";
-  });
-
-  $("propertyType").value = "";
-  $("propertyPurpose").value = "";
-
-  $("propertyFormTitle").textContent = "Add Your Property";
-  $("savePropertyBtn").textContent = "Publish Property";
-  $("cancelPropertyEditBtn").hidden = true;
-}
-
-async function loadProperties() {
-  const list = $("propertyList");
-  list.textContent = "Loading properties...";
+async function loadListings() {
+  $("resultsCount").textContent = "Loading...";
 
   try {
-    const snap = await getDocs(collection(db, "properties"));
+    const snapshot = await getDocs(
+      query(
+        listingsRef,
+        where("category", "==", activeCategory)
+      )
+    );
 
-    propertiesCache = snap.docs.map(d => ({
-      id: d.id,
-      ...d.data()
+    listings = snapshot.docs.map(document => ({
+      id: document.id,
+      ...document.data()
     }));
 
-    propertiesCache.sort((a, b) => {
-      const ap = a.isPremium === true ? 1 : 0;
-      const bp = b.isPremium === true ? 1 : 0;
+    const cities = [
+      ...new Set(
+        listings
+          .map(item => item.city)
+          .filter(Boolean)
+      )
+    ].sort();
 
-      if (ap !== bp) return bp - ap;
+    const citySelect = $("cityFilter");
+    const oldCity = citySelect.value;
 
-      return (
-        (b.createdAt?.seconds || 0) -
-        (a.createdAt?.seconds || 0)
-      );
+    citySelect.replaceChildren(
+      new Option("All Cities", "")
+    );
+
+    cities.forEach(city => {
+      citySelect.add(new Option(city, city));
     });
 
-    renderProperties();
+    citySelect.value = cities.includes(oldCity)
+      ? oldCity
+      : "";
 
-  } catch (e) {
-    list.textContent = "Error loading properties: " + e.message;
+    renderListings();
+
+  } catch (error) {
+    $("resultsCount").textContent = "Could not load listings";
+
+    message(
+      "globalMessage",
+      "Firestore error: " + error.message,
+      true
+    );
   }
 }
 
-function renderProperties() {
-  const list = $("propertyList");
-  list.replaceChildren();
+/* SEARCH / FILTER / SORT */
 
-  const q = $("propertySearch").value.trim().toLowerCase();
-  const type = $("filterPropertyType").value;
-  const purpose = $("filterPropertyPurpose").value;
-  const city = $("filterPropertyCity").value.trim().toLowerCase();
+function renderListings() {
+  const grid = $("listingGrid");
+  grid.replaceChildren();
 
-  const rows = propertiesCache.filter(p => {
-    const text = [
-      p.title,
-      p.city,
-      p.district,
-      p.state,
-      p.description,
-      p.area
-    ].join(" ").toLowerCase();
+  const search = $("searchInput").value
+    .trim()
+    .toLowerCase();
 
-    return (
-      (!q || text.includes(q)) &&
-      (!type || p.type === type) &&
-      (!purpose || p.purpose === purpose) &&
-      (!city || String(p.city || "").toLowerCase().includes(city))
+  const city = $("cityFilter").value;
+
+  let filtered = listings.filter(item => {
+    const matchesCity = !city || item.city === city;
+
+    const matchesSearch = [
+      item.title,
+      item.description,
+      item.city,
+      item.state,
+      item.type
+    ].some(value =>
+      String(value || "")
+        .toLowerCase()
+        .includes(search)
     );
+
+    return matchesCity && matchesSearch;
   });
 
-  $("propertyCount").textContent =
-    `${rows.length} listing(s)`;
+  filtered.sort((a, b) => {
+    const first = a.createdAt?.seconds || 0;
+    const second = b.createdAt?.seconds || 0;
 
-  if (!rows.length) {
-    list.append(
-      safeText(
-        "p",
-        "No properties found. Be the first to publish a listing."
-      )
-    );
-    return;
+    return $("sortFilter").value === "oldest"
+      ? first - second
+      : second - first;
+  });
+
+  $("resultsCount").textContent =
+    filtered.length +
+    " listing" +
+    (filtered.length === 1 ? "" : "s");
+
+  $("emptyState").hidden = filtered.length > 0;
+
+  filtered.forEach(item => {
+    grid.append(createListingCard(item));
+  });
+}
+
+/* LISTING CARD */
+
+function createListingCard(item) {
+  const card = createElement("article", "", "card");
+
+  if (item.imageUrl) {
+    const image = document.createElement("img");
+
+    image.src = item.imageUrl;
+    image.alt = item.title;
+    image.loading = "lazy";
+
+    image.onerror = () => image.remove();
+
+    card.append(image);
   }
 
-  rows.forEach(p => {
-    const card = document.createElement("article");
-    card.className = "property-card";
+  const body = createElement("div", "", "cardbody");
 
-    const imgUrl = safeImageUrl(p.imageUrl);
+  body.append(
+    createElement("span", item.type || "Listing", "pill"),
+    createElement("h3", item.title),
+    createElement(
+      "div",
+      [item.city, item.state].filter(Boolean).join(", "),
+      "location"
+    )
+  );
 
-    if (imgUrl) {
-      const img = document.createElement("img");
-
-      img.src = imgUrl;
-      img.alt = p.title || "Property photo";
-      img.loading = "lazy";
-      img.referrerPolicy = "no-referrer";
-      img.onerror = () => img.remove();
-
-      card.append(img);
-    }
-
-    if (p.isPremium === true) {
-      card.append(
-        safeText("span", "⭐ Featured", "pill")
-      );
-    }
-
-    card.append(
-      safeText("span", p.purpose || "", "pill"),
-      safeText("span", p.type || "", "pill"),
-      safeText("h3", p.title || "Property"),
-      safeText(
+  if (item.price !== null && item.price !== undefined) {
+    body.append(
+      createElement(
         "div",
-        "₹ " + Number(p.price || 0).toLocaleString("en-IN"),
+        "₹" + Number(item.price).toLocaleString("en-IN"),
         "price"
-      ),
-      safeText("p", "📐 " + (p.area || "")),
-      safeText(
-        "p",
-        "📍 " +
-        [p.city, p.district, p.state].filter(Boolean).join(", ")
       )
     );
+  }
 
-    if (p.description) {
-      card.append(safeText("p", p.description));
-    }
-
-    card.append(
-      contactActions(p.mobile),
-      ownerActions(p.id, p.ownerId, "property")
+  if (item.description) {
+    body.append(
+      createElement("p", item.description)
     );
-
-    list.append(card);
-  });
-}
-
-function startPropertyEdit(id) {
-  const p = propertiesCache.find(x => x.id === id);
-
-  if (!p || p.ownerId !== auth.currentUser?.uid) {
-    return;
   }
 
-  editingPropertyId = id;
+  const actions = createElement("div", "", "actions");
 
-  $("propertyTitle").value = p.title || "";
-  $("propertyType").value = p.type || "";
-  $("propertyPurpose").value = p.purpose || "";
-  $("propertyPrice").value = p.price || "";
-  $("propertyArea").value = p.area || "";
-  $("propertyState").value = p.state || "";
-  $("propertyDistrict").value = p.district || "";
-  $("propertyCity").value = p.city || "";
-  $("propertyMobile").value = p.mobile || "";
-  $("propertyImage").value = p.imageUrl || "";
-  $("propertyDescription").value = p.description || "";
+  const number = String(item.mobile || "").replace(/\D/g, "");
 
-  $("propertyFormTitle").textContent = "Edit Your Property";
-  $("savePropertyBtn").textContent = "Update Property";
-  $("cancelPropertyEditBtn").hidden = false;
+  if (number.length === 10) {
+    const call = createElement("a", "Call", "call");
+    call.href = "tel:" + number;
 
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
-}
+    const whatsapp = createElement("a", "WhatsApp", "wa");
+    whatsapp.href = "https://wa.me/91" + number;
+    whatsapp.target = "_blank";
+    whatsapp.rel = "noopener";
 
-async function removeProperty(id) {
-  const p = propertiesCache.find(x => x.id === id);
-
-  if (!p || p.ownerId !== auth.currentUser?.uid) {
-    return;
+    actions.append(call, whatsapp);
   }
 
-  if (!confirm("Delete this property listing?")) {
+  if (user && item.ownerId === user.uid) {
+    const edit = createElement("button", "Edit", "edit");
+
+    edit.addEventListener("click", () => {
+      openListingForm(item);
+    });
+
+    const remove = createElement("button", "Delete", "del");
+
+    remove.addEventListener("click", () => {
+      deleteListing(item);
+    });
+
+    actions.append(edit, remove);
+  }
+
+  body.append(actions);
+  card.append(body);
+
+  return card;
+}
+
+/* DELETE LISTING */
+
+async function deleteListing(item) {
+  if (!confirm("Delete this listing permanently?")) {
     return;
   }
 
   try {
-    await deleteDoc(doc(db, "properties", id));
+    if (item.ownerId !== user.uid) {
+      throw new Error("You can delete only your own listing.");
+    }
 
-    say("Property deleted.");
+    await deleteDoc(
+      doc(db, "listings", item.id)
+    );
 
-    await loadProperties();
+    await loadListings();
 
-  } catch (e) {
-    say(e.message);
+  } catch (error) {
+    message("globalMessage", error.message, true);
   }
-  }
+}
