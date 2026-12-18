@@ -5,189 +5,207 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#087443">
-  <title>BHARATONE - One India</title>
+  <title>BHARATONE | One India. Everything in One Place.</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <h2>🇮🇳 BHARATONE</h2>
-  <p>One India. Everything in One Place.</p>
+
+<header class="topbar">
+  <a href="#" class="brand">🇮🇳 BHARAT<span>ONE</span>
+    <small>One India. Everything in One Place.</small>
+  </a>
+  <div class="account">
+    <span id="userBadge" hidden></span>
+    <button id="logoutBtn" class="logout" hidden>Logout</button>
+  </div>
 </header>
 
 <main class="container">
-  <section id="authSection">
-    <div class="auth-box">
-      <h1>Welcome to BHARATONE</h1>
-      <p>India's All-in-One Digital Platform</p>
-      <h2>Create Account</h2>
-      <input id="name" placeholder="Full Name" autocomplete="name">
-      <input id="email" type="email" placeholder="Email Address" autocomplete="email">
-      <input id="password" type="password" placeholder="Password (6+ characters)" autocomplete="new-password">
-      <button id="signupBtn">Sign Up</button>
-      <hr>
-      <h2>Login</h2>
-      <input id="loginEmail" type="email" placeholder="Email Address" autocomplete="email">
-      <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password">
-      <button id="loginBtn">Login</button>
+
+  <!-- LOGIN / SIGNUP -->
+  <section id="authSection" class="auth-layout">
+    <div class="hero">
+      <small>ONE PLATFORM · MANY POSSIBILITIES</small>
+      <h1>Discover everything <em>India has to offer.</em></h1>
+      <p>Find opportunities, services, products and people — all in one place.</p>
+    </div>
+
+    <div class="panel">
+      <nav>
+        <button class="tab active" data-tab="login">Login</button>
+        <button class="tab" data-tab="signup">Create Account</button>
+      </nav>
+
+      <form id="loginForm">
+        <h2>Welcome Back</h2>
+        <label>Email
+          <input id="loginEmail" type="email" required>
+        </label>
+        <label>Password
+          <input id="loginPassword" type="password" required>
+        </label>
+        <button class="primary">Login Securely</button>
+      </form>
+
+      <form id="signupForm" hidden>
+        <h2>Create Your Account</h2>
+        <label>Full Name
+          <input id="signupName" required>
+        </label>
+        <label>Email
+          <input id="signupEmail" type="email" required>
+        </label>
+        <label>Password (6+ characters)
+          <input id="signupPassword" type="password" minlength="6" required>
+        </label>
+        <button class="primary">Create Free Account</button>
+      </form>
+      <p id="authMessage" class="msg"></p>
     </div>
   </section>
 
-  <section id="profileSection" hidden>
-    <div class="auth-box">
-      <h1>Complete Your Profile</h1>
-      <p>Welcome to BHARATONE!</p>
-      <input id="profileName" placeholder="Full Name">
-      <input id="mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit Mobile Number">
-      <select id="state">
-        <option value="">Select State</option>
-        <option>Gujarat</option><option>Maharashtra</option>
-        <option>Rajasthan</option><option>Madhya Pradesh</option>
-        <option>Uttar Pradesh</option><option>Delhi</option>
-        <option>Punjab</option><option>Haryana</option>
-        <option>Bihar</option><option>West Bengal</option>
-        <option>Karnataka</option><option>Kerala</option>
-        <option>Tamil Nadu</option><option>Telangana</option>
-        <option>Andhra Pradesh</option><option>Goa</option>
-        <option>Assam</option><option>Odisha</option>
-        <option>Jharkhand</option><option>Chhattisgarh</option>
-        <option>Himachal Pradesh</option><option>Uttarakhand</option>
-        <option>Jammu and Kashmir</option><option>Other</option>
-      </select>
-      <input id="district" placeholder="District">
-      <input id="city" placeholder="City / Village">
-      <select id="userType">
-        <option value="">Select User Type</option>
-        <option>Customer</option><option>Business Owner</option>
-        <option>Trader</option><option>Service Provider</option>
-        <option>Job Seeker</option><option>Other</option>
-      </select>
-      <button id="saveProfileBtn">Save Profile & Continue</button>
-    </div>
+  <!-- PROFILE -->
+  <section id="profileSection" class="panel" hidden>
+    <small>JUST ONE MORE STEP</small>
+    <h1>Complete Your Profile</h1>
+    <form id="profileForm" class="formgrid">
+      <label>Full Name<input id="profileName" required></label>
+      <label>Mobile Number<input id="profileMobile" maxlength="10" required></label>
+      <label>State<input id="profileState" required></label>
+      <label>District<input id="profileDistrict" required></label>
+      <label>City / Village<input id="profileCity" required></label>
+      <label>You Are
+        <select id="profileType">
+          <option>Customer</option>
+          <option>Business Owner</option>
+          <option>Trader</option>
+          <option>Service Provider</option>
+          <option>Job Seeker</option>
+          <option>Other</option>
+        </select>
+      </label>
+      <button class="primary wide">Save Profile & Continue</button>
+    </form>
+    <p id="profileMessage" class="msg"></p>
   </section>
 
+  <!-- DASHBOARD -->
   <section id="dashboardSection" hidden>
-    <div class="welcome-box">
-      <h1 id="welcomeName">Welcome!</h1>
-      <p>One India. Everything in One Place.</p>
+    <div class="welcome panel">
+      <div>
+        <small>YOUR INDIA-WIDE MARKETPLACE</small>
+        <h1 id="welcomeTitle">Explore BHARATONE</h1>
+        <p>Choose a category and discover what you need.</p>
+      </div>
+      <b>🇮🇳</b>
     </div>
-    <h2>Explore BHARATONE</h2>
-    <p>Choose a category</p>
-    <div class="categories">
-      <button class="category" data-category="Property">🏠 Property Marketplace</button>
-      <button class="category" data-category="Jobs & Careers">💼 Jobs & Careers</button>
-      <button class="category" data-category="Vehicles">🚗 Vehicles</button>
-      <button class="category" data-category="Local Services">🛠️ Local Services</button>
-      <button class="category" data-category="Business Directory">🏢 Business Directory</button>
-      <button class="category" data-category="Shopping">🛍️ Shopping</button>
-      <button class="category" data-category="Agriculture">🌾 Agriculture</button>
-      <button class="category" data-category="Transport">🚚 Transport</button>
-      <button class="category" data-category="Education">🎓 Education</button>
-      <button class="category" data-category="Travel & Hotels">✈️ Travel & Hotels</button>
-      <button class="category" data-category="Food & Catering">🍽️ Food & Catering</button>
-      <button class="category" data-category="Events & Wedding">💍 Events & Wedding</button>
-      <button class="category" data-category="Health Directory">🏥 Health Directory</button>
-      <button class="category" data-category="Rentals">🏘️ Rentals</button>
-      <button class="category" data-category="Digital Services">💻 Digital Services</button>
+
+    <div class="heading">
+      <div>
+        <small>EXPLORE</small>
+        <h2>All Services</h2>
+      </div>
+      <span>15 Categories</span>
     </div>
-    <p id="categoryMessage" class="notice"></p>
-    <button id="logoutBtn" class="logout">Logout</button>
+
+    <div id="categoryGrid" class="categories"></div>
   </section>
 
-  <section id="businessSection" hidden>
-    <div class="section-heading">
-      <h2>🏢 Business Directory</h2>
-      <p>Add your business and connect with customers.</p>
+  <!-- CATEGORY LISTINGS -->
+  <section id="listingSection" hidden>
+    <button id="backBtn" class="back">← Back to Categories</button>
+
+    <div class="heading">
+      <div>
+        <small>BHARATONE DIRECTORY</small>
+        <h1 id="activeCategoryTitle">Category</h1>
+        <p id="activeCategoryDesc"></p>
+      </div>
+      <button id="newListingBtn" class="primary">＋ Add Listing</button>
     </div>
-    <div class="auth-box">
-      <input id="businessName" placeholder="Business Name">
-      <input id="businessCategory" placeholder="Business Category">
-      <input id="businessCity" placeholder="City">
-      <input id="businessMobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit Contact Number">
-      <textarea id="businessDescription" placeholder="Describe your business"></textarea>
-      <button id="addBusinessBtn">Add Business</button>
-      <button id="cancelBusinessEditBtn" class="secondary" hidden>Cancel Edit</button>
-      <button id="backDashboardBtn" class="secondary">Back to Dashboard</button>
+
+    <div class="toolbar panel">
+      <input id="searchInput" placeholder="Search title, city or details">
+      <select id="cityFilter">
+        <option value="">All Cities</option>
+      </select>
+      <select id="sortFilter">
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+      </select>
     </div>
-    <div class="filter-row">
-      <input id="businessSearch" placeholder="Search business, category or city">
+
+    <div id="listingFormPanel" class="panel formpanel" hidden>
+      <div class="heading">
+        <h2 id="formTitle">Add a Listing</h2>
+        <button id="closeFormBtn" type="button">✕</button>
+      </div>
+
+      <form id="listingForm" class="formgrid">
+        <label class="wide">Title
+          <input id="itemTitle" maxlength="100" required>
+        </label>
+
+        <label>Listing Type
+          <select id="itemType">
+            <option>For Sale</option>
+            <option>For Rent</option>
+            <option>For Hire</option>
+            <option>Wanted</option>
+            <option>Information / Directory</option>
+          </select>
+        </label>
+
+        <label>Price in ₹ (Optional)
+          <input id="itemPrice" type="number" min="0">
+        </label>
+
+        <label>State<input id="itemState" required></label>
+        <label>City / District<input id="itemCity" required></label>
+        <label>Contact Mobile<input id="itemMobile" maxlength="10" required></label>
+
+        <label>Photo URL (Optional)
+          <input id="itemImage" type="url" placeholder="https://...">
+        </label>
+
+        <label class="wide">Description
+          <textarea id="itemDescription" rows="4" maxlength="1500"></textarea>
+        </label>
+
+        <p class="hint wide">
+          Photos currently use image URLs. Direct upload will need image storage.
+        </p>
+
+        <div class="wide buttons">
+          <button id="saveListingBtn" class="primary">Publish Listing</button>
+          <button id="cancelFormBtn" type="button" class="soft">Cancel</button>
+        </div>
+      </form>
+      <p id="formMessage" class="msg"></p>
     </div>
-    <h2>Available Businesses</h2>
-    <div id="businessList" class="listing-grid"></div>
+
+    <div class="resultmeta">
+      <span id="resultsCount">Loading...</span>
+      <span>Contact sellers directly</span>
+    </div>
+
+    <div id="listingGrid" class="cards"></div>
+
+    <div id="emptyState" class="empty" hidden>
+      <h3>No Listings Yet</h3>
+      <p>Be the first to add one.</p>
+      <button id="emptyAddBtn" class="primary">Add the First Listing</button>
+    </div>
   </section>
 
-  <section id="propertySection" hidden>
-    <div class="section-heading">
-      <h2>🏠 Property Marketplace</h2>
-      <p>Buy, sell or rent property across India.</p>
-    </div>
-    <div class="auth-box">
-      <h3 id="propertyFormTitle">Add Your Property</h3>
-      <input id="propertyTitle" placeholder="Property Title (e.g. 2 BHK Flat / Farm Land)">
-      <div class="form-grid">
-        <select id="propertyType">
-          <option value="">Property Type</option>
-          <option>Agricultural Land</option>
-          <option>Residential Plot</option>
-          <option>Commercial Plot</option>
-          <option>House</option>
-          <option>Flat / Apartment</option>
-          <option>Shop</option>
-          <option>Office</option>
-        </select>
-        <select id="propertyPurpose">
-          <option value="">Listing Type</option>
-          <option>Buy</option><option>Sell</option><option>Rent</option>
-        </select>
-      </div>
-      <div class="form-grid">
-        <input id="propertyPrice" type="number" min="0" placeholder="Price in ₹">
-        <input id="propertyArea" placeholder="Area (e.g. 1200 sq ft / 2 bigha)">
-      </div>
-      <div class="form-grid">
-        <input id="propertyState" placeholder="State">
-        <input id="propertyDistrict" placeholder="District">
-      </div>
-      <input id="propertyCity" placeholder="City / Village">
-      <input id="propertyMobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit Contact Number">
-      <input id="propertyImage" type="url" placeholder="Photo URL (https://...) - optional">
-      <textarea id="propertyDescription" placeholder="Property details, facilities, location information..."></textarea>
-      <button id="savePropertyBtn">Publish Property</button>
-      <button id="cancelPropertyEditBtn" class="secondary" hidden>Cancel Edit</button>
-      <button id="backPropertyBtn" class="secondary">Back to Dashboard</button>
-      <p class="small-note">Photo URL only. File upload is not enabled, so no Firebase Storage upgrade is needed.</p>
-    </div>
-
-    <h2>Find Properties</h2>
-    <div class="filter-panel">
-      <input id="propertySearch" placeholder="Search title, city, district or details">
-      <div class="form-grid">
-        <select id="filterPropertyType">
-          <option value="">All Property Types</option>
-          <option>Agricultural Land</option>
-          <option>Residential Plot</option>
-          <option>Commercial Plot</option>
-          <option>House</option>
-          <option>Flat / Apartment</option>
-          <option>Shop</option>
-          <option>Office</option>
-        </select>
-        <select id="filterPropertyPurpose">
-          <option value="">Buy / Sell / Rent - All</option>
-          <option>Buy</option><option>Sell</option><option>Rent</option>
-        </select>
-      </div>
-      <input id="filterPropertyCity" placeholder="Filter by city">
-      <button id="clearPropertyFilters" class="secondary">Clear Filters</button>
-    </div>
-    <div class="results-heading">
-      <h2>Available Properties</h2>
-      <span id="propertyCount"></span>
-    </div>
-    <div id="propertyList" class="listing-grid"></div>
-  </section>
-
-  <p id="message" class="notice" role="status"></p>
+  <p id="globalMessage" class="msg"></p>
 </main>
-<script type="module" src="app.js?v=6"></script>
+
+<footer>
+  🇮🇳 BHARATONE
+  <span>Made for India · Built to Connect</span>
+</footer>
+
+<script type="module" src="app.js"></script>
 </body>
 </html>
