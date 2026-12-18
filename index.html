@@ -205,7 +205,20 @@
   🇮🇳 BHARATONE
   <span>Made for India · Built to Connect</span>
 </footer>
+<script>
+document.querySelectorAll(".tab").forEach(button => {
+  button.addEventListener("click", function () {
+    const signup = this.dataset.tab === "signup";
 
+    document.getElementById("loginForm").hidden = signup;
+    document.getElementById("signupForm").hidden = !signup;
+
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.classList.toggle("active", tab === this);
+    });
+  });
+});
+</script>
 <script type="module" src="app.js"></script>
 </body>
 </html>
